@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>لوحة التحكم — Project Manager</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    body{display:flex;min-height:100vh}
+    .sidebar{width:240px;background:var(--surface);border-left:1px solid var(--border);padding:24px 16px;display:flex;flex-direction:column;gap:8px;position:fixed;height:100vh;right:0}
+    .sidebar .logo{font-size:18px;font-weight:700;padding:8px 12px;margin-bottom:16px;color:var(--primary)}
+    .sidebar .nav-item{padding:10px 14px;border-radius:var(--radius);cursor:pointer;font-size:14px;font-weight:500;color:var(--muted);transition:all .2s}
+    .sidebar .nav-item:hover,.sidebar .nav-item.active{background:#ede9fe;color:var(--primary)}
+    .sidebar .user-info{margin-top:auto;padding:12px;background:var(--bg);border-radius:var(--radius);font-size:13px}
+    .sidebar .user-info strong{display:block;color:var(--text)}
+    .sidebar .user-info span{color:var(--muted)}
+    .main{margin-right:240px;padding:32px;flex:1}
+    .page{display:none}
+    .page.active{display:block}
+    .page-title{font-size:22px;font-weight:700;margin-bottom:24px}
+    .stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px;margin-bottom:28px}
+    .stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px}
+    .stat-card .num{font-size:28px;font-weight:700;color:var(--primary)}
+    .stat-card .lbl{font-size:13px;color:var(--muted);margin-top:4px}
+    .table-wrap{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+    table{width:100%;border-collapse:collapse;font-size:14px}
+    th{background:var(--bg);padding:12px 16px;text-align:right;font-weight:600;color:var(--muted);font-size:12px;border-bottom:1px solid var(--border)}
+    td{padding:14px 16px;border-bottom:1px solid var(--border)}
+    tr:last-child td{border-bottom:none}
+    tr:hover td{background:#f8faff}
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="logo">📋 Project Manager</div>
+    <div class="nav-item active" onclick="showPage('projects',event)">🗂 المشاريع</div>
+    <div class="nav-item" id="nav-add-project" style="display:none" onclick="showPage('add-project',event)">➕ إضافة مشروع</div>
+    <div class="nav-item" id="nav-logs" style="display:none" onclick="showPage('logs',event)">📜 السجلات</div>
+    <div class="nav-item" onclick="showPage('profile',event)">👤 الملف الشخصي</div>
+    <div class="user-info">
+      <strong id="sidebar-name">—</strong>
+      <span id="sidebar-role">—</span><br><br>
+      <button class="btn btn-outline" style="width:100%;font-size:12px" onclick="logout()">تسجيل خروج</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="page active" id="page-projects">
+      <div class="page-title">المشاريع</div>
+      <div class="stats-grid" id="stats-grid"></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>المشروع</th><th>الحالة</th><th>تاريخ الإنشاء</th><th>تغيير الحالة</th></tr></thead>
+          <tbody id="projects-table"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="page" id="page-add-project">
+      <div class="page-title">إضافة مشروع جديد</div>
+      <div style="max-width:500px;background:var(--surface);padding:28px;border-radius:var(--radius);border:1px solid var(--border)">
+        <div style="margin-bottom:18px"><label>اسم المشروع</label><input type="text" id="new-title" placeholder="عنوان المشروع"></div>
+        <div style="margin-bottom:18px"><label>الوصف</label><textarea id="new-desc" rows="3" placeholder="وصف مختصر"></textarea></div>
+        <div style="margin-bottom:24px"><label>تعيين لموظف</label><select id="new-assignee"></select></div>
+        <button class="btn btn-primary" onclick="addProject()">💾 حفظ المشروع</button>
+      </div>
+    </div>
+
+    <div class="page" id="page-logs">
+      <div class="page-title">سجل النشاطات</div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>المستخدم</th><th>الإجراء</th><th>المشروع</th><th>الوقت</th></tr></thead>
+          <tbody id="logs-table"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="page" id="page-profile">
+      <div class="page-title">الملف الشخصي</div>
+      <div style="max-width:480px;background:var(--surface);padding:28px;border-radius:var(--radius);border:1px solid var(--border)">
+        <div style="margin-bottom:18px"><label>الاسم</label><input type="text" id="profile-name"></div>
+        <div style="margin-bottom:18px"><label>الهاتف</label><input type="text" id="profile-phone"></div>
+        <div style="margin-bottom:18px"><label>العنوان</label><input type="text" id="profile-address"></div>
+        <div style="margin-bottom:18px"><label>كلمة مرور جديدة (اتركها فارغة للإبقاء)</label><input type="password" id="profile-pass"></div>
+        <button class="btn btn-primary" onclick="saveProfile()">💾 حفظ التغييرات</button>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

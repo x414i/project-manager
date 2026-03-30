@@ -1,0 +1,15 @@
+[
+  {
+    "id": 101,
+    "title": "تصميم موقع الشركة",
+    "description": "إعادة تصميم الموقع الرسمي بواجهة حديثة",
+    "assigned_to": [1],
+    "status": "In Progress",
+    "created_by": 2,
+    "created_at": "2026-03-30",
+    "history": [
+      { "status": "Created",     "by": "sara@example.com", "date": "2026-03-30" },
+      { "status": "In Progress", "by": "ali@example.com",  "date": "2026-03-31" }
+    ]
+  }
+]

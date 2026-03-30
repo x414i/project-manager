@@ -1,0 +1,34 @@
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --primary:    #4f46e5;
+  --primary-dk: #3730a3;
+  --bg:         #f8fafc;
+  --surface:    #ffffff;
+  --border:     #e2e8f0;
+  --text:       #1e293b;
+  --muted:      #64748b;
+  --danger:     #ef4444;
+  --success:    #22c55e;
+  --warning:    #f59e0b;
+  --radius: 10px;
+  --shadow: 0 2px 12px rgba(0,0,0,.08);
+}
+
+body { font-family: 'Segoe UI', Tahoma, sans-serif; background: var(--bg); color: var(--text); direction: rtl; }
+
+.btn { display:inline-flex;align-items:center;gap:6px;padding:8px 18px;border-radius:var(--radius);border:none;cursor:pointer;font-size:14px;font-weight:600;transition:all .2s; }
+.btn-primary { background:var(--primary);color:#fff; }
+.btn-primary:hover { background:var(--primary-dk); }
+.btn-outline { background:transparent;border:1.5px solid var(--border);color:var(--text); }
+.btn-outline:hover { border-color:var(--primary);color:var(--primary); }
+
+input, select, textarea { width:100%;padding:10px 14px;border:1.5px solid var(--border);border-radius:var(--radius);font-size:14px;background:var(--surface);color:var(--text);transition:border .2s;outline:none; }
+input:focus, select:focus { border-color:var(--primary); }
+label { display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:6px; }
+
+.badge { display:inline-block;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:600; }
+.badge-progress { background:#fef3c7;color:#92400e; }
+.badge-review   { background:#dbeafe;color:#1e40af; }
+.badge-done     { background:#dcfce7;color:#166534; }
+.badge-blocked  { background:#fee2e2;color:#991b1b; }
