@@ -1,26 +1,5 @@
 [
-  {
-    "id": 1,
-    "name": "علي المبروك",
-    "role": "employee",
-    "email": "ali@example.com",
-    "password": "1234",
-    "personal_info": { "phone": "00218911000001", "address": "مصراتة، ليبيا" }
-  },
-  {
-    "id": 2,
-    "name": "سارة القذافي",
-    "role": "manager",
-    "email": "sara@example.com",
-    "password": "1234",
-    "personal_info": { "phone": "00218912000002", "address": "طرابلس، ليبيا" }
-  },
-  {
-    "id": 3,
-    "name": "Admin",
-    "role": "admin",
-    "email": "admin@example.com",
-    "password": "admin123",
-    "personal_info": { "phone": "", "address": "" }
-  }
+  {"id":1,"name":"علي المبروك","role":"employee","email":"ali@example.com","password":"1234","personal_info":{"phone":"00218911000001","address":"مصراتة، ليبيا"}},
+  {"id":2,"name":"سارة القذافي","role":"manager","email":"sara@example.com","password":"1234","personal_info":{"phone":"00218912000002","address":"طرابلس، ليبيا"}},
+  {"id":3,"name":"Admin","role":"admin","email":"admin@example.com","password":"admin123","personal_info":{"phone":"","address":""}}
 ]

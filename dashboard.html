@@ -5,89 +5,285 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>لوحة التحكم — Project Manager</title>
   <link rel="stylesheet" href="css/style.css">
-  <style>
-    body{display:flex;min-height:100vh}
-    .sidebar{width:240px;background:var(--surface);border-left:1px solid var(--border);padding:24px 16px;display:flex;flex-direction:column;gap:8px;position:fixed;height:100vh;right:0}
-    .sidebar .logo{font-size:18px;font-weight:700;padding:8px 12px;margin-bottom:16px;color:var(--primary)}
-    .sidebar .nav-item{padding:10px 14px;border-radius:var(--radius);cursor:pointer;font-size:14px;font-weight:500;color:var(--muted);transition:all .2s}
-    .sidebar .nav-item:hover,.sidebar .nav-item.active{background:#ede9fe;color:var(--primary)}
-    .sidebar .user-info{margin-top:auto;padding:12px;background:var(--bg);border-radius:var(--radius);font-size:13px}
-    .sidebar .user-info strong{display:block;color:var(--text)}
-    .sidebar .user-info span{color:var(--muted)}
-    .main{margin-right:240px;padding:32px;flex:1}
-    .page{display:none}
-    .page.active{display:block}
-    .page-title{font-size:22px;font-weight:700;margin-bottom:24px}
-    .stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px;margin-bottom:28px}
-    .stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px}
-    .stat-card .num{font-size:28px;font-weight:700;color:var(--primary)}
-    .stat-card .lbl{font-size:13px;color:var(--muted);margin-top:4px}
-    .table-wrap{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
-    table{width:100%;border-collapse:collapse;font-size:14px}
-    th{background:var(--bg);padding:12px 16px;text-align:right;font-weight:600;color:var(--muted);font-size:12px;border-bottom:1px solid var(--border)}
-    td{padding:14px 16px;border-bottom:1px solid var(--border)}
-    tr:last-child td{border-bottom:none}
-    tr:hover td{background:#f8faff}
-  </style>
 </head>
 <body>
-  <aside class="sidebar">
-    <div class="logo">📋 Project Manager</div>
-    <div class="nav-item active" onclick="showPage('projects',event)">🗂 المشاريع</div>
-    <div class="nav-item" id="nav-add-project" style="display:none" onclick="showPage('add-project',event)">➕ إضافة مشروع</div>
-    <div class="nav-item" id="nav-logs" style="display:none" onclick="showPage('logs',event)">📜 السجلات</div>
-    <div class="nav-item" onclick="showPage('profile',event)">👤 الملف الشخصي</div>
-    <div class="user-info">
-      <strong id="sidebar-name">—</strong>
-      <span id="sidebar-role">—</span><br><br>
-      <button class="btn btn-outline" style="width:100%;font-size:12px" onclick="logout()">تسجيل خروج</button>
-    </div>
-  </aside>
 
-  <main class="main">
-    <div class="page active" id="page-projects">
-      <div class="page-title">المشاريع</div>
-      <div class="stats-grid" id="stats-grid"></div>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>المشروع</th><th>الحالة</th><th>تاريخ الإنشاء</th><th>تغيير الحالة</th></tr></thead>
-          <tbody id="projects-table"></tbody>
-        </table>
+<!-- ═══════════════════════════════ SIDEBAR ═══════════════════════════════ -->
+<aside class="sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-logo">
+      <div class="logo-icon">📋</div>
+      Project Manager
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-section-title">القائمة</div>
+    <div class="nav-item active" id="nav-projects" onclick="showPage('projects',this)">
+      <span class="nav-icon">🗂</span> المشاريع
+      <span class="nav-badge" id="badge-projects">0</span>
+    </div>
+    <div class="nav-item" id="nav-kanban" onclick="showPage('kanban',this)">
+      <span class="nav-icon">🎯</span> Kanban Board
+    </div>
+    <div class="nav-item" id="nav-add-project" style="display:none" onclick="showPage('add-project',this)">
+      <span class="nav-icon">➕</span> إضافة مشروع
+    </div>
+    <div class="nav-item" id="nav-employees" style="display:none" onclick="showPage('employees',this)">
+      <span class="nav-icon">👥</span> الموظفون
+    </div>
+
+    <div class="nav-section-title" style="margin-top:10px">الإدارة</div>
+    <div class="nav-item" id="nav-logs" style="display:none" onclick="showPage('logs',this)">
+      <span class="nav-icon">📜</span> السجلات
+    </div>
+    <div class="nav-item" id="nav-export" style="display:none" onclick="showPage('export',this)">
+      <span class="nav-icon">📤</span> تصدير البيانات
+    </div>
+    <div class="nav-item" onclick="showPage('profile',this)">
+      <span class="nav-icon">👤</span> الملف الشخصي
+    </div>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="user-card">
+      <div class="user-avatar" id="sidebar-avatar">—</div>
+      <div>
+        <div class="user-name" id="sidebar-name">—</div>
+        <div class="user-role" id="sidebar-role">—</div>
+      </div>
+    </div>
+    <button class="btn btn-outline btn-logout" onclick="logout()">🚪 تسجيل خروج</button>
+  </div>
+</aside>
+
+<!-- ═══════════════════════════════ MAIN ═════════════════════════════════ -->
+<main class="main">
+
+  <!-- ── صفحة المشاريع ─────────────────────────────────────────────────── -->
+  <div class="page active" id="page-projects">
+    <div class="page-header">
+      <div>
+        <div class="page-title">المشاريع</div>
+        <div class="page-subtitle" id="projects-subtitle">جميع المشاريع</div>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn btn-outline btn-sm" onclick="exportCSV()">📥 تصدير CSV</button>
       </div>
     </div>
 
-    <div class="page" id="page-add-project">
-      <div class="page-title">إضافة مشروع جديد</div>
-      <div style="max-width:500px;background:var(--surface);padding:28px;border-radius:var(--radius);border:1px solid var(--border)">
-        <div style="margin-bottom:18px"><label>اسم المشروع</label><input type="text" id="new-title" placeholder="عنوان المشروع"></div>
-        <div style="margin-bottom:18px"><label>الوصف</label><textarea id="new-desc" rows="3" placeholder="وصف مختصر"></textarea></div>
-        <div style="margin-bottom:24px"><label>تعيين لموظف</label><select id="new-assignee"></select></div>
+    <div class="stats-grid" id="stats-grid"></div>
+
+    <div class="table-wrap">
+      <div class="table-toolbar">
+        <span class="toolbar-title">قائمة المشاريع</span>
+        <div class="search-wrap" style="width:220px">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="search-input" placeholder="بحث عن مشروع..." oninput="applyFilters()">
+        </div>
+        <div class="filter-bar">
+          <button class="filter-btn active" data-filter="all"         onclick="setFilter('all',this)">الكل</button>
+          <button class="filter-btn" data-filter="In Progress" onclick="setFilter('In Progress',this)">قيد التنفيذ</button>
+          <button class="filter-btn" data-filter="Review"      onclick="setFilter('Review',this)">مراجعة</button>
+          <button class="filter-btn" data-filter="Done"        onclick="setFilter('Done',this)">مكتمل</button>
+          <button class="filter-btn" data-filter="Blocked"     onclick="setFilter('Blocked',this)">محظور</button>
+        </div>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>المشروع</th>
+            <th>الحالة</th>
+            <th>المسؤول</th>
+            <th>تاريخ الإنشاء</th>
+            <th>إجراءات</th>
+          </tr>
+        </thead>
+        <tbody id="projects-table"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ── Kanban Board ───────────────────────────────────────────────────── -->
+  <div class="page" id="page-kanban">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Kanban Board</div>
+        <div class="page-subtitle">اسحب المشاريع بين الأعمدة لتغيير الحالة</div>
+      </div>
+    </div>
+    <div class="kanban-board" id="kanban-board"></div>
+  </div>
+
+  <!-- ── إضافة مشروع ─────────────────────────────────────────────────── -->
+  <div class="page" id="page-add-project">
+    <div class="page-header">
+      <div>
+        <div class="page-title">إضافة مشروع جديد</div>
+        <div class="page-subtitle">أملأ التفاصيل وعيّن الموظف المسؤول</div>
+      </div>
+    </div>
+    <div class="card" style="max-width:600px">
+      <div class="form-group">
+        <label>اسم المشروع *</label>
+        <input type="text" id="new-title" placeholder="مثال: تصميم موقع الشركة">
+      </div>
+      <div class="form-group">
+        <label>الوصف</label>
+        <textarea id="new-desc" rows="3" placeholder="وصف مختصر للمشروع وأهدافه..."></textarea>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>تعيين لموظف</label>
+          <select id="new-assignee"></select>
+        </div>
+        <div class="form-group">
+          <label>الأولوية</label>
+          <select id="new-priority">
+            <option value="normal">عادية</option>
+            <option value="high">عالية</option>
+            <option value="urgent">عاجلة</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>تاريخ التسليم (اختياري)</label>
+        <input type="date" id="new-deadline">
+      </div>
+      <div style="display:flex;gap:10px">
         <button class="btn btn-primary" onclick="addProject()">💾 حفظ المشروع</button>
+        <button class="btn btn-outline" onclick="clearAddForm()">🗑 مسح</button>
       </div>
     </div>
+  </div>
 
-    <div class="page" id="page-logs">
+  <!-- ── الموظفون (مدير/أدمن) ──────────────────────────────────────────── -->
+  <div class="page" id="page-employees">
+    <div class="page-header">
+      <div class="page-title">الموظفون</div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>الاسم</th><th>الدور</th><th>البريد</th><th>المشاريع النشطة</th><th>الهاتف</th></tr></thead>
+        <tbody id="employees-table"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ── السجلات (أدمن) ────────────────────────────────────────────────── -->
+  <div class="page" id="page-logs">
+    <div class="page-header">
       <div class="page-title">سجل النشاطات</div>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>المستخدم</th><th>الإجراء</th><th>المشروع</th><th>الوقت</th></tr></thead>
-          <tbody id="logs-table"></tbody>
-        </table>
+      <div style="display:flex;gap:10px">
+        <button class="btn btn-outline btn-sm" onclick="clearLogs()">🗑 مسح السجلات</button>
+        <button class="btn btn-outline btn-sm" onclick="exportLogsCSV()">📥 تصدير CSV</button>
       </div>
     </div>
+    <div class="table-wrap">
+      <div class="table-toolbar">
+        <span class="toolbar-title">جميع النشاطات</span>
+        <div class="search-wrap" style="width:220px">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="logs-search" placeholder="بحث في السجلات..." oninput="renderLogsTable()">
+        </div>
+      </div>
+      <table>
+        <thead><tr><th>المستخدم</th><th>الإجراء</th><th>رقم المشروع</th><th>التاريخ والوقت</th></tr></thead>
+        <tbody id="logs-table"></tbody>
+      </table>
+    </div>
+  </div>
 
-    <div class="page" id="page-profile">
+  <!-- ── تصدير البيانات (أدمن) ──────────────────────────────────────────── -->
+  <div class="page" id="page-export">
+    <div class="page-header">
+      <div class="page-title">تصدير البيانات</div>
+      <div class="page-subtitle">حمّل نسخ من بيانات النظام</div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;max-width:860px">
+      <div class="card">
+        <div style="font-size:36px;margin-bottom:12px">📊</div>
+        <div class="card-title">تقرير المشاريع</div>
+        <p style="font-size:13px;color:var(--muted);margin:8px 0 16px">جميع المشاريع مع حالاتها والموظفين المسؤولين</p>
+        <button class="btn btn-primary btn-sm" onclick="exportCSV()">تحميل CSV</button>
+      </div>
+      <div class="card">
+        <div style="font-size:36px;margin-bottom:12px">👥</div>
+        <div class="card-title">تقرير الموظفين</div>
+        <p style="font-size:13px;color:var(--muted);margin:8px 0 16px">قائمة الموظفين وعدد مشاريعهم وأدوارهم</p>
+        <button class="btn btn-primary btn-sm" onclick="exportUsersCSV()">تحميل CSV</button>
+      </div>
+      <div class="card">
+        <div style="font-size:36px;margin-bottom:12px">📜</div>
+        <div class="card-title">سجل النشاطات</div>
+        <p style="font-size:13px;color:var(--muted);margin:8px 0 16px">جميع تحركات المستخدمين مرتّبة زمنياً</p>
+        <button class="btn btn-primary btn-sm" onclick="exportLogsCSV()">تحميل CSV</button>
+      </div>
+      <div class="card">
+        <div style="font-size:36px;margin-bottom:12px">💾</div>
+        <div class="card-title">نسخة احتياطية JSON</div>
+        <p style="font-size:13px;color:var(--muted);margin:8px 0 16px">تصدير كامل لجميع البيانات بصيغة JSON</p>
+        <button class="btn btn-primary btn-sm" onclick="exportFullBackup()">تحميل JSON</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── الملف الشخصي ───────────────────────────────────────────────────── -->
+  <div class="page" id="page-profile">
+    <div class="page-header">
       <div class="page-title">الملف الشخصي</div>
-      <div style="max-width:480px;background:var(--surface);padding:28px;border-radius:var(--radius);border:1px solid var(--border)">
-        <div style="margin-bottom:18px"><label>الاسم</label><input type="text" id="profile-name"></div>
-        <div style="margin-bottom:18px"><label>الهاتف</label><input type="text" id="profile-phone"></div>
-        <div style="margin-bottom:18px"><label>العنوان</label><input type="text" id="profile-address"></div>
-        <div style="margin-bottom:18px"><label>كلمة مرور جديدة (اتركها فارغة للإبقاء)</label><input type="password" id="profile-pass"></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;max-width:800px">
+      <div class="card">
+        <div class="card-title" style="margin-bottom:18px">المعلومات الشخصية</div>
+        <div class="form-group"><label>الاسم الكامل</label><input type="text" id="profile-name"></div>
+        <div class="form-group"><label>البريد الإلكتروني</label><input type="email" id="profile-email" disabled style="opacity:.6"></div>
+        <div class="form-group"><label>رقم الهاتف</label><input type="text" id="profile-phone" placeholder="00218..."></div>
+        <div class="form-group"><label>العنوان</label><input type="text" id="profile-address" placeholder="المدينة، الدولة"></div>
         <button class="btn btn-primary" onclick="saveProfile()">💾 حفظ التغييرات</button>
       </div>
+      <div class="card">
+        <div class="card-title" style="margin-bottom:18px">تغيير كلمة المرور</div>
+        <div class="form-group"><label>كلمة المرور الحالية</label><input type="password" id="profile-old-pass" placeholder="••••••••"></div>
+        <div class="form-group"><label>كلمة المرور الجديدة</label><input type="password" id="profile-new-pass" placeholder="••••••••"></div>
+        <div class="form-group"><label>تأكيد كلمة المرور</label><input type="password" id="profile-confirm-pass" placeholder="••••••••"></div>
+        <button class="btn btn-primary" onclick="changePassword()">🔒 تحديث كلمة المرور</button>
+      </div>
     </div>
-  </main>
+  </div>
 
-  <script src="js/app.js"></script>
+</main>
+
+<!-- ═══════════════════════════ PROJECT HISTORY MODAL ═════════════════════ -->
+<div class="modal-overlay" id="history-modal" onclick="closeModal(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-project-title">تاريخ المشروع</div>
+      <button class="modal-close" onclick="closeHistoryModal()">✕</button>
+    </div>
+    <div id="modal-history-content"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════ DELETE CONFIRM MODAL ═════════════════════ -->
+<div class="modal-overlay" id="delete-modal" onclick="closeModal(event)">
+  <div class="modal" onclick="event.stopPropagation()" style="max-width:380px">
+    <div class="modal-header">
+      <div class="modal-title">⚠️ تأكيد الحذف</div>
+      <button class="modal-close" onclick="document.getElementById('delete-modal').classList.remove('open')">✕</button>
+    </div>
+    <p style="font-size:14px;color:var(--muted);margin-bottom:22px">هل أنت متأكد من حذف هذا المشروع؟ لا يمكن التراجع عن هذا الإجراء.</p>
+    <div style="display:flex;gap:10px">
+      <button class="btn btn-danger" id="confirm-delete-btn">🗑 حذف</button>
+      <button class="btn btn-outline" onclick="document.getElementById('delete-modal').classList.remove('open')">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════ TOAST CONTAINER ═══════════════════════════ -->
+<div id="toast-container"></div>
+
+<script src="js/app.js"></script>
 </body>
 </html>
+
